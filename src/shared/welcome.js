@@ -3,13 +3,24 @@
  * قصيرة، بلوكات صغيرة، وبعامية زي ما البوت بيتكلم.
  * أي بلوك فاضي بيتشال.
  */
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+/** ٦ بدل 6 — زي ما بنكتب في واتساب */
+function arabicDigits(value) {
+  return String(value)
+    .split('')
+    .map((digit) => ARABIC_DIGITS[Number(digit)] ?? digit)
+    .join('');
+}
+
 export function buildWelcomeText({
   botName = 'ARCANE',
   whatItDoes = '',
   categories = [],
   menuCommand = '',
   developerName = '',
-  channelLink = ''
+  channelLink = '',
+  categoryLimit = 4
 } = {}) {
   const blocks = [];
 
@@ -18,7 +29,11 @@ export function buildWelcomeText({
   if (whatItDoes) blocks.push(`*بيعمل إيه*\n${whatItDoes}`);
 
   if (categories.length) {
-    blocks.push(`*الأقسام*\n${categories.map((c) => `• ${c}`).join('\n')}`);
+    const shown = categories.slice(0, categoryLimit);
+    const rest = categories.length - shown.length;
+    const lines = shown.map((c) => `• ${c}`);
+    if (rest > 0) lines.push(`و ${arabicDigits(rest)} أقسام تانية في ${menuCommand}`);
+    blocks.push(`*الأقسام*\n${lines.join('\n')}`);
   }
 
   if (menuCommand) blocks.push(`*المنيو*\nابعت ${menuCommand} وهتلاقي كل حاجة`);

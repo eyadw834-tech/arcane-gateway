@@ -17,7 +17,9 @@ test('رسالة الترحيب فيها كل الحاجات الحقيقية', 
   assert.doesNotMatch(text, /\/menu/);
   assert.doesNotMatch(text, /\/help/);
   assert.match(text, /0029Vb9QSn0DzgT6GXjQLf0h/);
-  for (const category of DEFAULT_CATEGORIES) assert.ok(text.includes(category), category);
+  for (const category of DEFAULT_CATEGORIES.slice(0, 4)) assert.ok(text.includes(category), category);
+  assert.doesNotMatch(text, /الوسائط/, 'باقي الأقسام مش متعددة');
+  assert.match(text, /و ٦ أقسام تانية في \.اوامر/);
   assert.ok(text.split('\n\n').length <= 8, 'الرسالة مش طويلة');
 });
 
