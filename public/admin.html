@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARCANE — لوحة الإدارة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .admin-wrap { padding: clamp(20px, 4vw, 48px); position: relative; z-index: 2; }
+    .admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .admin-head h1 { font-size: clamp(30px, 4vw, 46px); margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 22px; }
+    .stat { border: 1px solid var(--line); background: rgba(4,5,7,.6); padding: 14px 16px; }
+    .stat b { display: block; font-size: 26px; color: var(--cream); font-weight: 500; }
+    .stat span { color: var(--muted); font-size: 11px; letter-spacing: 1px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: right; padding: 11px 10px; border-bottom: 1px solid rgba(217,182,78,.1); }
+    th { color: var(--gold); font-size: 10px; letter-spacing: 2px; font-weight: 400; text-transform: uppercase; }
+    td.num { direction: ltr; text-align: right; font-family: ui-monospace, monospace; letter-spacing: .5px; }
+    .pill { display: inline-block; padding: 2px 9px; border: 1px solid var(--line); font-size: 10px; color: var(--muted); }
+    .pill.up { color: var(--ok); border-color: rgba(95,208,138,.35); }
+    .pill.down { color: var(--bad); border-color: rgba(224,112,95,.35); }
+    .kill { width: auto; margin: 0; padding: 6px 14px; font-size: 11px; }
+    .sect { margin-top: 30px; }
+    .sect h2 { font-size: 15px; letter-spacing: 1px; color: var(--gold-2); margin: 0 0 10px; }
+    .token-row { display: flex; gap: 10px; align-items: stretch; }
+    .token-row input { border: 1px solid var(--line); background: rgba(4,5,7,.7); padding: 14px 16px; flex: 1; }
+    .token-row .btn { width: auto; margin: 0; padding: 0 22px; }
+    .empty { color: #6f6c63; font-size: 12px; padding: 14px 0; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="frame">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+
+      <div class="admin-wrap">
+        <div class="admin-head">
+          <div>
+            <p class="eyebrow">ARCANE <i style="color:var(--gold)">·</i> 201</p>
+            <h1>لوحة الإدارة</h1>
+            <p class="hint" style="margin:6px 0 0">الووركرز، الجلسات الحية، والقفل الفوري.</p>
+          </div>
+          <a href="/" class="quiet">الرجوع للموقع</a>
+        </div>
+
+        <section id="login">
+          <div class="token-row">
+            <input id="token" type="password" placeholder="ADMIN_TOKEN" aria-label="توكن الأدمن" />
+            <button class="btn gold" id="login-btn" type="button">دخول</button>
+          </div>
+          <p id="login-error" class="error" hidden></p>
+        </section>
+
+        <section id="panel" hidden>
+          <div class="grid">
+            <div class="stat"><b id="s-used">0</b><span>جلسات شغالة</span></div>
+            <div class="stat"><b id="s-cap">0</b><span>السقف الكلي</span></div>
+            <div class="stat"><b id="s-remaining">0</b><span>مكان فاضي</span></div>
+            <div class="stat"><b id="s-workers">0</b><span>ووركرز شغالين</span></div>
+            <div class="stat"><b id="s-connected">0</b><span>متوصلين</span></div>
+          </div>
+
+          <div class="sect">
+            <h2>الووركرز</h2>
+            <table>
+              <thead><tr><th>الووركر</th><th>الحالة</th><th>الجلسات</th><th>آخر نبضة</th></tr></thead>
+              <tbody id="worker-rows"></tbody>
+            </table>
+            <p id="workers-empty" class="empty" hidden>مفيش ووركرز مسجلين.</p>
+          </div>
+
+          <div class="sect">
+            <h2>الجلسات</h2>
+            <table>
+              <thead><tr><th>الرقم</th><th>الحالة</th><th>الووركر</th><th>من</th><th></th></tr></thead>
+              <tbody id="session-rows"></tbody>
+            </table>
+            <p id="sessions-empty" class="empty" hidden>مفيش جلسات دلوقتي.</p>
+          </div>
+
+          <div class="row-actions" style="margin-top:24px;max-width:340px">
+            <button class="btn ghost" id="refresh-btn" type="button">تحديث</button>
+            <button class="btn danger" id="logout-btn" type="button">خروج</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let token = sessionStorage.getItem('arcane.admin') || '';
+
+    const STATUS_AR = {
+      starting: 'بنجهز',
+      waiting_for_code: 'مستني كود',
+      connected: 'متوصل',
+      reconnecting: 'بيرجع',
+      logged_out: 'اتفصل',
+      disconnected: 'مقفول',
+      expired: 'انتهى',
+      failed: 'فشل',
+      replaced: 'اتفتح من جهاز تاني',
+      worker_down: 'السيرفر واقع'
+    };
+
+    async function load() {
+      if (!token) return;
+      const res = await fetch('/api/admin/sessions', { headers: { 'x-admin-token': token } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'التوكن غلط');
+
+      $('login').hidden = true;
+      $('panel').hidden = false;
+      $('s-used').textContent = data.used;
+      $('s-cap').textContent = data.cap;
+      $('s-remaining').textContent = data.remaining;
+      $('s-workers').textContent = data.workers.filter((w) => w.status === 'up').length;
+      $('s-connected').textContent = data.sessions.filter((s) => s.status === 'connected').length;
+
+      const workerRows = $('worker-rows');
+      workerRows.innerHTML = '';
+      $('workers-empty').hidden = data.workers.length > 0;
+      for (const worker of data.workers) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${worker.label}</td>
+          <td><span class="pill ${worker.status}">${worker.status === 'up' ? 'شغال' : 'واقع'}</span></td>
+          <td>${worker.live} / ${worker.cap}</td>
+          <td>${Math.round(worker.lastSeenMsAgo / 1000)} ثانية</td>`;
+        workerRows.appendChild(tr);
+      }
+
+      const sessionRows = $('session-rows');
+      sessionRows.innerHTML = '';
+      $('sessions-empty').hidden = data.sessions.length > 0;
+      for (const session of data.sessions) {
+        const tr = document.createElement('tr');
+        const since = session.createdAt
+          ? new Date(session.createdAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+          : '-';
+        tr.innerHTML = `
+          <td class="num">+${session.number}</td>
+          <td>${STATUS_AR[session.status] || session.status}</td>
+          <td>${session.workerLabel}</td>
+          <td>${since}</td>
+          <td></td>`;
+        const button = document.createElement('button');
+        button.className = 'btn danger kill';
+        button.textContent = 'اقفل';
+        button.onclick = async () => {
+          if (!confirm('تقفل الجلسة دي وتمسحها؟')) return;
+          await fetch(`/api/admin/sessions/${session.number}/kill`, {
+            method: 'POST',
+            headers: { 'x-admin-token': token }
+          });
+          load().catch(() => {});
+        };
+        tr.lastElementChild.appendChild(button);
+        sessionRows.appendChild(tr);
+      }
+    }
+
+    $('login-btn').addEventListener('click', async () => {
+      token = $('token').value.trim();
+      sessionStorage.setItem('arcane.admin', token);
+      try {
+        $('login-error').hidden = true;
+        await load();
+      } catch (err) {
+        $('login-error').textContent = err.message;
+        $('login-error').hidden = false;
+      }
+    });
+
+    $('refresh-btn').addEventListener('click', () => load().catch((e) => alert(e.message)));
+    $('logout-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('arcane.admin');
+      token = '';
+      $('panel').hidden = true;
+      $('login').hidden = false;
+    });
+
+    if (token) load().catch(() => {});
+    setInterval(() => { if (token) load().catch(() => {}); }, 5000);
+  </script>
+</body>
+</html>

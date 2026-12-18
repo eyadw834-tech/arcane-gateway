@@ -1,0 +1,23 @@
+[Unit]
+Description=ARCANE Gateway coordinator (web + Telegram)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arcane
+Group=arcane
+WorkingDirectory=/opt/arcane-gateway
+EnvironmentFile=/opt/arcane-gateway/.env
+ExecStart=/usr/bin/node src/coordinator/index.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/arcane-gateway/data
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const page = await browser.newPage();
+page.on('console', (m) => console.log('CONSOLE', m.type(), m.text()));
+page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+page.on('requestfailed', (r) => console.log('REQFAIL', r.url(), r.failure()?.errorText));
+await page.goto('http://localhost:3111', { waitUntil: 'networkidle2' });
+await new Promise((r) => setTimeout(r, 1000));
+console.log('form exists:', await page.evaluate(() => Boolean(document.getElementById('pair-form'))));
+console.log('btn:', await page.evaluate(() => document.getElementById('submit-btn')?.outerHTML.slice(0, 60)));
+await browser.close();

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARCANE — إدارة جلستي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .m-wrap { padding: clamp(20px, 4vw, 52px); position: relative; z-index: 2; max-width: 780px; }
+    .m-head h1 { font-size: clamp(28px, 4vw, 44px); margin: 4px 0 6px; }
+    .auth-row { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    .auth-row input { border: 1px solid var(--line); background: rgba(4,5,7,.7); padding: 14px 16px; font-size: 13px; }
+    .card { border: 1px solid var(--line); background: rgba(9,10,14,.86); padding: 20px; margin-top: 18px; }
+    .card h2 { font-size: 14px; letter-spacing: 1px; color: var(--gold-2); margin: 0 0 14px; }
+    .kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 13px; }
+    .kv span { color: #6f6c63; font-size: 11px; letter-spacing: 1px; }
+    .kv b { font-weight: 400; color: var(--cream); }
+    .kv .mono { font-family: ui-monospace, monospace; direction: ltr; text-align: right; }
+    .toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid rgba(217,182,78,.08); }
+    .toggle:last-child { border-bottom: 0; }
+    .toggle p { margin: 0; font-size: 13px; }
+    .toggle small { display: block; color: #6f6c63; font-size: 10.5px; }
+    .switch { position: relative; width: 42px; height: 22px; flex: none; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #23232a; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: .2s; }
+    .slider::before { content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #7d7a71; top: 3px; right: 4px; transition: .2s; }
+    .switch input:checked + .slider { background: rgba(217,182,78,.22); border-color: var(--gold-dim); }
+    .switch input:checked + .slider::before { background: var(--gold); transform: translateX(-17px); }
+    .secret-box { border: 1px solid var(--gold-dim); background: rgba(217,182,78,.07); padding: 14px; margin-top: 14px; }
+    .secret-box code { display: block; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; color: #fdf6df; margin-top: 6px; }
+    .note { color: #6f6c63; font-size: 10.5px; margin-top: 10px; line-height: 1.7; }
+    .m-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .m-actions .btn { margin: 0; }
+    .err { color: #f0b3a8; font-size: 12px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="frame">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+
+      <div class="m-wrap">
+        <div class="m-head">
+          <p class="eyebrow">ARCANE · 201</p>
+          <h1>إدارة جلستي</h1>
+          <p class="hint" style="margin:0">بسر الجلسة بس. محدش بيشوف جلسة حد تاني من هنا.</p>
+        </div>
+
+        <section id="login">
+          <div class="auth-row">
+            <input id="session-id" placeholder="Session ID" dir="ltr" autocomplete="off" />
+            <input id="secret" type="password" placeholder="Session Secret" dir="ltr" autocomplete="off" />
+            <button class="btn gold" id="login-btn" type="button">دخول</button>
+          </div>
+          <p id="login-error" class="err" hidden></p>
+          <p class="note">الـ ID والسر ظهروا لك مرة واحدة بعد الربط. لو ضاعوا، اربط رقمك تاني من <a href="/" style="color:var(--gold-2)">الصفحة الرئيسية</a> وهتاخد سر جديد.</p>
+        </section>
+
+        <section id="panel" hidden>
+          <div class="card">
+            <h2>الحالة</h2>
+            <div class="kv">
+              <span>الرقم</span><b id="m-number" class="mono">-</b>
+              <span>الحالة</span><b id="m-status">-</b>
+              <span>السيرفر</span><b id="m-worker">-</b>
+              <span>متوصل من</span><b id="m-since">-</b>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>إحصائياتي</h2>
+            <div class="kv">
+              <span>رسايل</span><b id="m-messages">0</b>
+              <span>إعادات اتصال</span><b id="m-reconnects">0</b>
+              <span>مدة التشغيل</span><b id="m-uptime">-</b>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>إعداداتي</h2>
+            <div class="toggle">
+              <p>اظهر أونلاين<small>واتساب يبان إنك متاح طول ما الجلسة شغالة</small></p>
+              <label class="switch"><input type="checkbox" id="set-markOnline" /><i class="slider"></i></label>
+            </div>
+            <div class="toggle">
+              <p>إعادة الاتصال تلقائي<small>لو النت قطع، الجلسة ترجع لوحدها</small></p>
+              <label class="switch"><input type="checkbox" id="set-autoReconnect" /><i class="slider"></i></label>
+            </div>
+            <div class="toggle">
+              <p>ابلغني لو الجلسة وقعت<small>هيوصلك تنبيه على تليجرام لو مربوط من هناك</small></p>
+              <label class="switch"><input type="checkbox" id="set-notifyOnDrop" /><i class="slider"></i></label>
+            </div>
+          </div>
+
+          <div class="m-actions">
+            <button class="btn ghost" id="reset-btn" type="button">سر جديد</button>
+            <button class="btn danger" id="disconnect-btn" type="button">قطع الاتصال</button>
+          </div>
+          <div class="secret-box" id="new-secret" hidden>
+            <p class="eyebrow" style="margin:0">السر الجديد — هيظهر مرة واحدة</p>
+            <code id="new-secret-value" dir="ltr"></code>
+            <p class="note">السر القديم اتلغى خلاص. حدّثه في المكان اللي حافظه فيه.</p>
+          </div>
+          <p id="panel-error" class="err" hidden></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let sessionId = localStorage.getItem('arcane.sid') || '';
+    let secret = localStorage.getItem('arcane.secret') || '';
+    let pollTimer = null;
+
+    const STATUS_AR = {
+      starting: 'بنجهز',
+      waiting_for_code: 'مستني كود',
+      connected: 'متوصل ✅',
+      reconnecting: 'بيحاول يرجع',
+      logged_out: 'اتفصل',
+      disconnected: 'مقفول',
+      expired: 'الكود انتهى',
+      failed: 'فشل',
+      replaced: 'اتفتح من جهاز تاني',
+      worker_down: 'السيرفر واقع'
+    };
+
+    function fmtUptime(seconds) {
+      if (!seconds) return '-';
+      const d = Math.floor(seconds / 86400);
+      const h = Math.floor((seconds % 86400) / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      if (d) return `${d} يوم و${h} ساعة`;
+      if (h) return `${h} ساعة و${m} دقيقة`;
+      return `${m} دقيقة`;
+    }
+
+    async function call(path, body) {
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sessionId, secret, ...body })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.message || 'السر مش مظبوط');
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function paint(data) {
+      $('login').hidden = true;
+      $('panel').hidden = false;
+      $('m-number').textContent = data.number || '-';
+      $('m-status').textContent = STATUS_AR[data.status] || data.status;
+      $('m-worker').textContent = data.worker?.label || '-';
+      $('m-since').textContent = data.connectedAt
+        ? new Date(data.connectedAt).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
+        : '-';
+      $('m-messages').textContent = data.stats?.messages ?? 0;
+      $('m-reconnects').textContent = data.stats?.reconnects ?? 0;
+      $('m-uptime').textContent = fmtUptime(data.stats?.uptimeSeconds);
+      if (data.settings) {
+        $('set-markOnline').checked = Boolean(data.settings.markOnline);
+        $('set-autoReconnect').checked = Boolean(data.settings.autoReconnect);
+        $('set-notifyOnDrop').checked = Boolean(data.settings.notifyOnDrop);
+      }
+    }
+
+    async function load() {
+      if (!sessionId || !secret) return;
+      try {
+        paint(await call('/api/manage/status'));
+        $('panel-error').hidden = true;
+      } catch (err) {
+        if (err.status === 401) {
+          $('login').hidden = false;
+          $('panel').hidden = true;
+          $('login-error').textContent = 'الـ ID أو السر غلط.';
+          $('login-error').hidden = false;
+        } else {
+          $('panel-error').textContent = err.message;
+          $('panel-error').hidden = false;
+        }
+      }
+    }
+
+    $('login-btn').addEventListener('click', async () => {
+      sessionId = $('session-id').value.trim();
+      secret = $('secret').value.trim();
+      localStorage.setItem('arcane.sid', sessionId);
+      localStorage.setItem('arcane.secret', secret);
+      await load();
+      if (!$('panel').hidden && pollTimer === null) {
+        pollTimer = setInterval(load, 5000);
+      }
+    });
+
+    for (const key of ['markOnline', 'autoReconnect', 'notifyOnDrop']) {
+      $(`set-${key}`).addEventListener('change', async (event) => {
+        try {
+          const data = await call('/api/manage/settings', { settings: { [key]: event.target.checked } });
+          paint(data);
+        } catch (err) {
+          event.target.checked = !event.target.checked;
+          $('panel-error').textContent = err.message;
+          $('panel-error').hidden = false;
+        }
+      });
+    }
+
+    $('reset-btn').addEventListener('click', async () => {
+      try {
+        const data = await call('/api/manage/reset');
+        secret = data.secret;
+        localStorage.setItem('arcane.secret', secret);
+        $('new-secret-value').textContent = data.secret;
+        $('new-secret').hidden = false;
+      } catch (err) {
+        $('panel-error').textContent = err.message;
+        $('panel-error').hidden = false;
+      }
+    });
+
+    $('disconnect-btn').addEventListener('click', async () => {
+      if (!confirm('تفصل الجلسة وتمسحها خالص؟')) return;
+      try {
+        await call('/api/manage/disconnect');
+        localStorage.removeItem('arcane.sid');
+        localStorage.removeItem('arcane.secret');
+        sessionId = '';
+        secret = '';
+        $('panel').hidden = true;
+        $('login').hidden = false;
+        $('login-error').textContent = 'اتفصلت. اربط من جديد من الصفحة الرئيسية.';
+        $('login-error').hidden = false;
+      } catch (err) {
+        $('panel-error').textContent = err.message;
+        $('panel-error').hidden = false;
+      }
+    });
+
+    if (sessionId && secret) {
+      $('session-id').value = sessionId;
+      $('secret').value = secret;
+      load().then(() => {
+        if (!$('panel').hidden && pollTimer === null) pollTimer = setInterval(load, 5000);
+      });
+    }
+  </script>
+</body>
+</html>

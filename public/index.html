@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARCANE — اربط واتسابك</title>
+  <meta name="description" content="بوابة ربط ARCANE: اكتب رقمك، خد كود الربط، واكتبه في واتساب. جلسة خاصة بيك على سيرفر مستقل." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600;1,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="page">
+    <div class="frame">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+
+      <section class="hero">
+        <div class="art" id="art" aria-hidden="true"></div>
+        <div class="veil" aria-hidden="true"></div>
+
+        <div class="hero-grid">
+          <div class="side">
+          <div class="brand">
+            <div class="mark">
+              <span class="num">201</span><span class="dot">.</span>
+              <h1>ARCANE</h1>
+              <div class="rule"></div>
+              <p class="owner">EYAD WAEL</p>
+            </div>
+            <p class="tagline">بوابة الربط الذاتي</p>
+            <p class="lede">
+              اكتب رقمك، خد كود من واتساب، والجلسة تقوم في ثواني.
+              جلسة خاصة بيك على سيرفر مستقل، ومفيش باسورد بيتخزن في أي مكان.
+            </p>
+            <ul class="chips">
+              <li><span>◆</span> كود بدل QR</li>
+              <li><span>◆</span> فصل في أي وقت</li>
+              <li><span>◆</span> حالة الجلسة لايف</li>
+            </ul>
+          </div>
+
+          <div class="panel-wrap">
+            <div class="panel" id="panel">
+
+              <!-- ١) الرقم -->
+              <div class="step" id="step-number">
+                <p class="eyebrow">الخطوة ١ من ٣</p>
+                <h2>اربط رقم واتسابك</h2>
+                <p class="hint">اكتب الرقم بكود الدولة، من غير <span dir="ltr">+</span> ومن غير صفر في الأول.</p>
+
+                <form id="pair-form" autocomplete="off" novalidate>
+                  <div class="field">
+                    <span class="cc">+</span>
+                    <input id="number" name="number" inputmode="numeric" placeholder="201234567890" aria-label="رقم واتساب بكود الدولة" required />
+                  </div>
+                  <button class="btn gold" id="submit-btn" type="submit">
+                    <span>اطلب كود الربط</span>
+                  </button>
+                </form>
+                <p id="form-error" class="error" hidden></p>
+
+                <div class="meta">
+                  <span id="cap-line">…</span>
+                  <span class="sep">·</span>
+                  <a href="/admin" class="quiet">لوحة الإدارة</a>
+                </div>
+              </div>
+
+              <!-- ٢) الكود -->
+              <div class="step" id="step-code" hidden>
+                <div class="code-head">
+                  <p class="eyebrow">الخطوة ٢ من ٣</p>
+                  <span class="status" id="status-pill"><i class="dot"></i><span>بنجهز…</span></span>
+                </div>
+                <h2>الكود بتاعك</h2>
+                <p class="hint" id="code-sub">اكتبه في واتساب عند «الأجهزة المرتبطة ← الربط برقم الهاتف».</p>
+
+                <div class="code-stage">
+                  <div class="code-glow" aria-hidden="true"></div>
+                  <div class="code" id="code" dir="ltr">----</div>
+                  <div class="code-actions">
+                    <button class="btn ghost small" id="copy-btn" type="button">نسخ الكود</button>
+                  </div>
+                  <div class="countdown"><span id="countdown-text">…</span><i class="bar"><b id="countdown-bar"></b></i></div>
+                </div>
+
+                <ol class="steps">
+                  <li><b>١</b> افتح واتساب على الموبايل</li>
+                  <li><b>٢</b> الإعدادات ← الأجهزة المرتبطة</li>
+                  <li><b>٣</b> «ربط جهاز» ← «الربط برقم الهاتف»</li>
+                  <li><b>٤</b> اكتب الكود اللي فوق</li>
+                </ol>
+
+                <p class="session-line" id="session-line"></p>
+
+
+                <div class="creds" id="creds-block" hidden>
+                  <p class="eyebrow">بيانات إدارة الجلسة</p>
+                  <div class="cred-row"><span>ID</span><code id="cred-id" dir="ltr"></code></div>
+                  <div class="cred-row"><span>SECRET</span><code id="cred-secret" dir="ltr"></code></div>
+                  <div class="cred-actions">
+                    <button class="btn ghost small" id="copy-creds" type="button">نسخ الاتنين</button>
+                    <a class="quiet" href="/manage">صفحة إدارة جلستي</a>
+                  </div>
+                  <p class="tiny">السر ده بيظهر مرة واحدة بس. بيه انت الوحيد اللي تدخل صفحة إدارة جلستك — احفظه في مكان آمن.</p>
+                </div>
+
+                <div class="row-actions">
+                  <button class="btn ghost" id="refresh-btn" type="button">كود جديد</button>
+                  <button class="btn danger" id="disconnect-btn" type="button">قطع الاتصال</button>
+                </div>
+              </div>
+
+              <!-- ٣) متوصل -->
+              <div class="step centered" id="step-connected" hidden>
+                <div class="seal">✓</div>
+                <p class="eyebrow">الخطوة ٣ من ٣</p>
+                <h2>اتوصل بنجاح</h2>
+                <p class="hint">رقم <span class="mono" id="connected-number"></span> بقى شغال مع ARCANE.</p>
+                <p class="session-line" id="connected-worker"></p>
+                <div class="row-actions">
+                  <button class="btn danger" id="disconnect-btn-2" type="button">قطع الاتصال</button>
+                </div>
+              </div>
+
+              <!-- ٤) وقع / محتاج إعادة ربط -->
+              <div class="step centered" id="step-down" hidden>
+                <div class="seal bad">!</div>
+                <h2 id="down-title">الجلسة وقعت</h2>
+                <p class="hint" id="down-text"></p>
+                <div class="row-actions">
+                  <button class="btn gold" id="retry-btn" type="button">اربط من جديد</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <div class="art-space" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="strip">
+        <div class="cell">
+          <span class="k">كود بدل QR</span>
+          <p>واتساب بيقبل الكود من «الأجهزة المرتبطة». مفيش كاميرا ولا سكان.</p>
+        </div>
+        <div class="cell">
+          <span class="k">جلسة لوحدك</span>
+          <p>كل رقم في فولدر مستقل على الووركر، ومحدش بيشوف جلسة حد.</p>
+        </div>
+        <div class="cell">
+          <span class="k">تحت السيطرة</span>
+          <p>تقدر تقفل الجلسة في أي لحظة، ولو الرقم اتشال من واتساب بنمسحها لوحدنا.</p>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>عمرنا ما بنطلب باسورد واتساب. الكود بس، وبيخلص لوحده.</span>
+        <span class="brand-mini">ARCANE <i>·</i> 201</span>
+      </footer>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
