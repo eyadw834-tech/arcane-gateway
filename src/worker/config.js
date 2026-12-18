@@ -1,7 +1,13 @@
 import 'dotenv/config';
 import os from 'node:os';
 import path from 'node:path';
-import { buildWelcomeText } from '../shared/welcome.js';
+import {
+  buildWelcomeText,
+  DEFAULT_CATEGORIES,
+  DEFAULT_CHANNEL,
+  DEFAULT_MENU_COMMAND,
+  DEFAULT_PITCH
+} from '../shared/welcome.js';
 
 const int = (value, fallback) => {
   const n = Number.parseInt(value ?? '', 10);
@@ -18,16 +24,17 @@ const categories = String(process.env.BOT_CATEGORIES || '')
   .split(',')
   .map((item) => item.trim())
   .filter(Boolean);
+const finalCategories = categories.length ? categories : DEFAULT_CATEGORIES;
 
 const welcomeText =
   String(process.env.WELCOME_TEXT || '').trim() ||
   buildWelcomeText({
     botName: process.env.BOT_NAME || 'ARCANE',
-    whatItDoes: process.env.BOT_PITCH || '',
-    categories,
-    menuCommand: process.env.BOT_MENU_COMMAND || '',
-    developerName: process.env.DEVELOPER_NAME || '',
-    channelLink: process.env.CHANNEL_LINK || ''
+    whatItDoes: process.env.BOT_PITCH || DEFAULT_PITCH,
+    categories: finalCategories,
+    menuCommand: process.env.BOT_MENU_COMMAND || DEFAULT_MENU_COMMAND,
+    developerName: process.env.DEVELOPER_NAME || 'Eyad Wael',
+    channelLink: process.env.CHANNEL_LINK || DEFAULT_CHANNEL
   });
 
 export const workerConfig = {
@@ -52,9 +59,9 @@ export const workerConfig = {
   logLevel: process.env.LOG_LEVEL || 'info',
 
   // رسالة الترحيب بعد الربط
-  welcomeEnabled: bool(process.env.WELCOME_ENABLED, false),
+  welcomeEnabled: bool(process.env.WELCOME_ENABLED, true),
   welcomeText,
   developerName: process.env.DEVELOPER_NAME || 'Eyad Wael',
-  developerPhone: String(process.env.DEVELOPER_PHONE || '').replace(/\D/g, ''),
+  developerPhone: String(process.env.DEVELOPER_PHONE || '201288075313').replace(/\D/g, ''),
   defaultMarkOnline: bool(process.env.DEFAULT_MARK_ONLINE, false)
 };
