@@ -22,7 +22,7 @@ export const coordinatorConfig = {
   workerSecret: process.env.WORKER_SECRET || '',
 
   // 0 = مجموع سقف الووركرز زي ما هو
-  maxTotalSessions: int(process.env.MAX_TOTAL_SESSIONS, 30),
+  maxTotalSessions: int(process.env.MAX_TOTAL_SESSIONS, 20),
   queueMax: int(process.env.QUEUE_MAX, 20),
   queueTimeoutMs: int(process.env.QUEUE_TIMEOUT_MS, 120000),
   workerStaleMs: Math.max(10000, int(process.env.WORKER_STALE_MS, 45000)),
