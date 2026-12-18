@@ -130,7 +130,7 @@ npm run worker
 | `SESSIONS_DIR` | `./sessions` | فولدرات الجلسات |
 | `RESTORE_SESSIONS` | `true` | رجوع الجلسات بعد restart |
 | `HEARTBEAT_INTERVAL_MS` | `10000` | نبضة للكوردينيتور |
-| `WELCOME_ENABLED` | `false` | رسالة الترحيب بعد الربط |
+| `WELCOME_ENABLED` | `true` | رسالة الترحيب بعد الربط |
 | `BOT_NAME` / `BOT_PITCH` / `BOT_CATEGORIES` / `BOT_MENU_COMMAND` / `CHANNEL_LINK` | — | محتوى رسالة الترحيب |
 | `DEVELOPER_NAME` / `DEVELOPER_PHONE` | — | كارت التواصل في رسالة الترحيب |
 
