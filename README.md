@@ -38,7 +38,7 @@ node -v   # 20+
 ## ٢. تشغيل سريع على صندوق واحد
 
 ```bash
-git clone https://github.com/eyadw834-tech/arcane-gateway.git
+git clone https://github.com/eyadbuilds/arcane-gateway.git
 cd arcane-gateway
 npm install --omit=dev
 cp .env.example .env
